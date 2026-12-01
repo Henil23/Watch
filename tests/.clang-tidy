@@ -1,0 +1,4 @@
+# Tests inherit the project checks, minus one false positive:
+# clang-tidy can't see that ASSERT_TRUE(opt.has_value()) guards the access.
+InheritParentConfig: true
+Checks: -bugprone-unchecked-optional-access

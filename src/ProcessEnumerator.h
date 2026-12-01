@@ -4,11 +4,11 @@
 #include <string>
 #include <vector>
 
-struct ProcessInfo {
+struct ProcessInfo
+{
     int pid = 0;
     double cpuPercent = 0.0;
     std::string name;
-
 
     // Cumulative CPU time spent executing this process.
     // macOS reports this in Mach absolute-time ticks.
@@ -21,7 +21,8 @@ struct ProcessInfo {
     std::uint64_t residentMemoryBytes = 0;
 };
 
-class ProcessEnumerator {
+class ProcessEnumerator
+{
 public:
     std::vector<ProcessInfo> enumerate() const;
 };
