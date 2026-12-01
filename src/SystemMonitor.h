@@ -2,14 +2,13 @@
 // Created by Henil Patel  on 2026-11-21.
 //
 
-
 #pragma once
 
-#include "SystemSnapshot.h"
 #include "CpuCollector.h"
 #include "MemoryCollector.h"
-#include "ProcessEnumerator.h"
 #include "ProcessCpuCollector.h"
+#include "ProcessEnumerator.h"
+#include "SystemSnapshot.h"
 
 class SystemMonitor
 {

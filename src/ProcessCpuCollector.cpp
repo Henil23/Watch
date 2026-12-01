@@ -4,25 +4,24 @@
 
 #include "ProcessCpuCollector.h"
 
+#include "CpuMath.h"
+
 #include <mach/mach_time.h>
 
 ProcessCpuCollector::ProcessCpuCollector()
 {
-    mach_timebase_info_data_t timebase {};
+    mach_timebase_info_data_t timebase{};
 
     // Mach CPU-time counters are not necessarily nanoseconds.
     // Obtain the conversion factor for this Mac.
-    if (mach_timebase_info(&timebase) == KERN_SUCCESS &&
-        timebase.denom != 0)
+    if (mach_timebase_info(&timebase) == KERN_SUCCESS && timebase.denom != 0)
     {
         nanosecondsPerTick_ =
-            static_cast<double>(timebase.numer) /
-            static_cast<double>(timebase.denom);
+            static_cast<double>(timebase.numer) / static_cast<double>(timebase.denom);
     }
 }
 
-void ProcessCpuCollector::update(
-    std::vector<ProcessInfo>& processes)
+void ProcessCpuCollector::update(std::vector<ProcessInfo>& processes)
 {
     using Clock = std::chrono::steady_clock;
 
@@ -45,31 +44,14 @@ void ProcessCpuCollector::update(
             const auto& old = previous->second;
 
             const double elapsedSeconds =
-                std::chrono::duration<double>(
-                    now - old.timestamp
-                ).count();
+                std::chrono::duration<double>(now - old.timestamp).count();
 
-            // CPU counters must only increase for the same process.
-            if (elapsedSeconds > 0.0 &&
-                process.cpuTimeTicks >= old.cpuTicks)
-            {
-                const auto deltaTicks =
-                    process.cpuTimeTicks - old.cpuTicks;
-
-                const double cpuSeconds =
-                    static_cast<double>(deltaTicks) *
-                    nanosecondsPerTick_ / 1'000'000'000.0;
-
-                // 100% means one logical CPU core fully utilized.
-                process.cpuPercent =
-                    (cpuSeconds / elapsedSeconds) * 100.0;
-            }
+            process.cpuPercent = computeProcessCpuPercent(old.cpuTicks, process.cpuTimeTicks,
+                                                          elapsedSeconds, nanosecondsPerTick_)
+                                     .value_or(0.0);
         }
 
-        currentSamples[process.pid] = {
-            process.cpuTimeTicks,
-            now
-        };
+        currentSamples[process.pid] = {process.cpuTimeTicks, now};
     }
 
     previousSamples_ = std::move(currentSamples);
