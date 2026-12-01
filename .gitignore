@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# CLion / JetBrains
+.idea/
+
+# Build output
+cmake-build-*/
+build/
