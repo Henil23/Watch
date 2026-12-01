@@ -11,4 +11,8 @@ add_executable(Watch src/main.cpp
         src/ProcessEnumerator.h
         src/ProcessEnumerator.cpp
         src/ProcessCpuCollector.h
-        src/ProcessCpuCollector.cpp)
+        src/ProcessCpuCollector.cpp
+        src/SystemSnapshot.cpp
+        src/SystemSnapshot.h
+        src/SystemMonitor.cpp
+        src/SystemMonitor.h)
